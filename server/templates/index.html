@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agent Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        #chat-container { width: 80%; max-width: 800px; margin: auto; border: 1px solid #ccc; box-shadow: 0 0 10px rgba(0,0,0,0.1); background-color: #fff; }
+        #messages { height: 400px; overflow-y: scroll; padding: 10px; border-bottom: 1px solid #ccc; }
+        .message { margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; line-height: 1.4; }
+        .user { background-color: #dcf8c6; align-self: flex-end; text-align: right; margin-left: 50px; }
+        .agent { background-color: #f1f0f0; align-self: flex-start; text-align: left; margin-right: 50px; }
+        #input-area { display: flex; padding: 10px; }
+        #message-input { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        #send-button { padding: 10px 20px; margin-left: 10px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        #send-button:hover { background-color: #0056b3; }
+        pre { background-color: #eee; padding: 10px; border-radius: 5px; white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <h2>Agent 对话</h2>
+        <div id="messages"></div>
+        <div id="input-area">
+            <textarea id="message-input" rows="3" placeholder="输入指令..."></textarea>
+            <button id="send-button">发送</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const socket = io();
+
+            const messages = document.getElementById('messages');
+            const messageInput = document.getElementById('message-input');
+            const sendButton = document.getElementById('send-button');
+
+            function addMessage(content, sender) {
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('message', sender);
+                // Safely handle content that might be HTML
+                const contentDiv = document.createElement('div');
+                contentDiv.innerText = content;
+                msgDiv.innerHTML = contentDiv.innerHTML.replace(/\n/g, '<br>');
+                messages.appendChild(msgDiv);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+            socket.on('connect', function() {
+                addMessage('已连接到服务器', 'agent');
+            });
+
+            socket.on('response_to_user', function(msg) {
+                addMessage(msg.data, 'agent');
+            });
+
+            sendButton.addEventListener('click', function() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    addMessage(message, 'user');
+                    socket.emit('message_from_user', message);
+                    messageInput.value = '';
+                }
+            });
+            
+            messageInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    sendButton.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
