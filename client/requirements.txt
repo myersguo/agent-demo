@@ -1,5 +1,6 @@
 python-socketio[client]
-playwright
-browser-use==0.6.0
+playwright>=1.40.0
+browser-use>=0.7.9
 python-dotenv
-openai
+openai>=1.50.0
+asyncio
