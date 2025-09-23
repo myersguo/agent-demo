@@ -38,7 +38,7 @@
 
 1.  **克隆项目**
     ```bash
-    git clone https://github.com/your-username/agent-demo.git
+    git clone https://github.com/myersguo/agent-demo.git
     cd agent-demo
     ```
 
